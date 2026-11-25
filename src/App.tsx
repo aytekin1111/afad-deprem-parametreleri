@@ -1,122 +1,111 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useEffect, useState } from 'react'
+import CoordinateInput from './components/CoordinateInput'
+import SoilSelector from './components/SoilSelector'
+import MapPicker from './components/MapPicker'
+import ResultsTable from './components/ResultsTable'
+import { loadGrid } from './lib/gridLoader'
+import { interpolateGrid } from './lib/interpolate'
+import { computeTbdy } from './lib/tbdy'
+import type { GridRow, SoilClass, TbdyResult } from './types'
 
-function App() {
-  const [count, setCount] = useState(0)
+const TURKEY = { minLat: 35.5, maxLat: 42.5, minLon: 25.5, maxLon: 45.5 }
+
+export default function App() {
+  const [lat, setLat] = useState(39.0)
+  const [lon, setLon] = useState(35.0)
+  const [soilClass, setSoilClass] = useState<SoilClass>('ZC')
+  const [gridRows, setGridRows] = useState<GridRow[]>([])
+  const [results, setResults] = useState<TbdyResult[] | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    loadGrid()
+      .then(setGridRows)
+      .catch(() => setError('Deprem tehlike verisi yüklenemedi. Sayfayı yenileyin.'))
+      .finally(() => setLoading(false))
+  }, [])
+
+  function handleCalculate() {
+    setError(null)
+    setResults(null)
+
+    if (lat < TURKEY.minLat || lat > TURKEY.maxLat || lon < TURKEY.minLon || lon > TURKEY.maxLon) {
+      setError('Koordinat Türkiye sınırları dışında.')
+      return
+    }
+    if (soilClass === 'ZF') {
+      setError('ZF zemin sınıfı için sahaya özgü analiz gerekir.')
+      return
+    }
+    if (gridRows.length === 0) {
+      setError('Veri henüz yüklenmedi. Lütfen bekleyin.')
+      return
+    }
+
+    const raw = interpolateGrid(gridRows, lon, lat)
+    if (!raw) {
+      setError('Bu koordinat için veri bulunamadı.')
+      return
+    }
+
+    const computed = computeTbdy(raw, soilClass)
+    if ('error' in computed) setError(computed.error)
+    else setResults(computed)
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
+    <main className="min-h-screen bg-gray-50 px-4 py-8">
+      <div className="mx-auto max-w-5xl">
+        <header className="mb-6">
+          <h1 className="text-2xl font-bold text-gray-900">TBDY 2018 Deprem Parametreleri</h1>
+          <p className="mt-1 text-sm text-gray-600">
+            Konum ve zemin sınıfı seçin; tasarım spektral ivme katsayılarını görün.
           </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+        </header>
 
-      <div className="ticks"></div>
+        <div className="mb-6 flex flex-col gap-6 md:flex-row">
+          <section className="w-full space-y-4 rounded-lg border border-gray-300 bg-white p-4 md:w-80 md:shrink-0">
+            <CoordinateInput lat={lat} lon={lon} onChange={(a, b) => { setLat(a); setLon(b) }} />
+            <SoilSelector soilClass={soilClass} onChange={setSoilClass} />
+            <button
+              onClick={handleCalculate}
+              disabled={loading}
+              className="w-full rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-400"
+            >
+              {loading ? 'Veri yükleniyor…' : 'Hesapla'}
+            </button>
+            {error && (
+              <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+                {error}
+              </p>
+            )}
+          </section>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+          <section className="w-full">
+            <MapPicker
+              onSelect={(a, b) => { setLat(a); setLon(b) }}
+              marker={[lat, lon]}
+            />
+            <p className="mt-1 text-xs text-gray-500">Haritaya tıklayarak da konum seçebilirsiniz.</p>
+          </section>
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+        {results && <ResultsTable results={results} />}
+
+        <footer className="mt-6 text-xs text-gray-500">
+          Veri kaynağı: AFAD Türkiye Deprem Tehlike Haritası (TDTH), 2018 — MIT lisanslı{' '}
+          <a
+            className="underline hover:text-gray-700"
+            href="https://github.com/muhammedsural/TSC2018_Design"
+            target="_blank"
+            rel="noreferrer"
+          >
+            kaynak
+          </a>
+          . Sonuçlar bilgilendirme amaçlıdır; mühendislik tasarımı için TBDY 2018 ve yetkili veriler esas alınmalıdır.
+        </footer>
+      </div>
+    </main>
   )
 }
-
-export default App
