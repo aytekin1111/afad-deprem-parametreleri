@@ -26,6 +26,19 @@ export default function App() {
       .finally(() => setLoading(false))
   }, [])
 
+  function handleInputChange(nextLat: number, nextLon: number) {
+    setLat(nextLat)
+    setLon(nextLon)
+    setResults(null)
+    setError(null)
+  }
+
+  function handleSoilChange(nextSoil: SoilClass) {
+    setSoilClass(nextSoil)
+    setResults(null)
+    setError(null)
+  }
+
   function handleCalculate() {
     setError(null)
     setResults(null)
@@ -66,8 +79,8 @@ export default function App() {
 
         <div className="mb-6 flex flex-col gap-6 md:flex-row">
           <section className="w-full space-y-4 rounded-lg border border-gray-300 bg-white p-4 md:w-80 md:shrink-0">
-            <CoordinateInput lat={lat} lon={lon} onChange={(a, b) => { setLat(a); setLon(b) }} />
-            <SoilSelector soilClass={soilClass} onChange={setSoilClass} />
+            <CoordinateInput lat={lat} lon={lon} onChange={handleInputChange} />
+            <SoilSelector soilClass={soilClass} onChange={handleSoilChange} />
             <button
               onClick={handleCalculate}
               disabled={loading}
@@ -83,10 +96,7 @@ export default function App() {
           </section>
 
           <section className="w-full">
-            <MapPicker
-              onSelect={(a, b) => { setLat(a); setLon(b) }}
-              marker={[lat, lon]}
-            />
+            <MapPicker onSelect={handleInputChange} marker={[lat, lon]} />
             <p className="mt-1 text-xs text-gray-500">Haritaya tıklayarak da konum seçebilirsiniz.</p>
           </section>
         </div>
