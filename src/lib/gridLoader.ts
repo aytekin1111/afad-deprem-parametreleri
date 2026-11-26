@@ -1,4 +1,5 @@
 import type { GridRow } from '../types'
+import { readCachedCsv, writeCachedCsv } from './gridCache'
 
 /** Parse one CSV data line into a GridRow. Returns null for header/malformed lines. */
 export function parseGridCsvLine(line: string): GridRow | null {
@@ -19,16 +20,27 @@ export function parseGridCsvLine(line: string): GridRow | null {
   }
 }
 
-/** Fetch and parse the AFAD TDTH grid CSV into rows. */
-export async function loadGrid(): Promise<GridRow[]> {
-  const response = await fetch(`${import.meta.env.BASE_URL}data/afad_grid.csv`)
-  if (!response.ok) throw new Error(`CSV yüklenemedi: ${response.status}`)
-
-  const text = await response.text()
+function parseCsv(text: string): GridRow[] {
   const rows: GridRow[] = []
   for (const line of text.split('\n')) {
     const row = parseGridCsvLine(line)
     if (row) rows.push(row)
   }
   return rows
+}
+
+/**
+ * AFAD TDTH ızgara CSV'sini ilk açılışta indirip tarayıcıya kaydeder.
+ * Sonraki açılışlarda ağ isteği yapmadan önbellekten okur.
+ */
+export async function loadGrid(): Promise<GridRow[]> {
+  const cached = readCachedCsv()
+  if (cached) return parseCsv(cached)
+
+  const response = await fetch(`${import.meta.env.BASE_URL}data/afad_grid.csv`)
+  if (!response.ok) throw new Error(`CSV yüklenemedi: ${response.status}`)
+
+  const text = await response.text()
+  writeCachedCsv(text)
+  return parseCsv(text)
 }
