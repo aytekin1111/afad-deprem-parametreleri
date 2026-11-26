@@ -8,6 +8,7 @@ import { loadGrid } from './lib/gridLoader'
 import { interpolateGrid } from './lib/interpolate'
 import { computeTbdyLevel } from './lib/computeTbdyLevel'
 import { downloadReportPdf } from './lib/pdfExport'
+import { trackVisit } from './lib/visitTracker'
 import type { GridRow, HazardLevel, SoilClass, TbdyResult } from './types'
 
 const TURKEY = { minLat: 35.5, maxLat: 42.5, minLon: 25.5, maxLon: 45.5 }
@@ -25,6 +26,13 @@ export default function App() {
   const [loading, setLoading] = useState(true)
   const [pdfBusy, setPdfBusy] = useState(false)
   const reportRef = useRef<HTMLDivElement>(null)
+  const visitTracked = useRef(false)
+
+  useEffect(() => {
+    if (visitTracked.current) return
+    visitTracked.current = true
+    void trackVisit()
+  }, [])
 
   useEffect(() => {
     loadGrid()
