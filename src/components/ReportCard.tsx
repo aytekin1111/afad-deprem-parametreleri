@@ -17,9 +17,8 @@ const ReportCard = forwardRef<HTMLDivElement, ReportCardProps>(function ReportCa
       </div>
       {children}
       <p className="border-t border-gray-200 pt-3 text-[11px] leading-relaxed text-gray-500">
-        Site: https://aytekin1111.github.io/afad-deprem-parametreleri/ — Veri kaynağı: AFAD
-        Türkiye Deprem Tehlike Haritası (TDTH), 2018. Sonuçlar bilgilendirme amaçlıdır; mühendislik
-        tasarımı için TBDY 2018 ve yetkili veriler esas alınmalıdır.
+        Veri kaynağı: AFAD Türkiye Deprem Tehlike Haritası (TDTH), 2018. Sonuçlar bilgilendirme
+        amaçlıdır; mühendislik tasarımı için TBDY 2018 ve yetkili veriler esas alınmalıdır.
       </p>
     </div>
   )

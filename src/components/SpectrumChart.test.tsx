@@ -30,4 +30,17 @@ describe('SpectrumChart', () => {
     expect(screen.getByText('0.75')).toBeInTheDocument()
     expect(screen.getAllByText('2').length).toBeGreaterThanOrEqual(1)
   })
+
+  it('y grid çizgileri gök mavisi kullanır', () => {
+    const { container } = render(
+      <SpectrumChart
+        title="Yatay"
+        xTicks={[0, 2, 4, 6, 8]}
+        yMax={0.75}
+        points={[{ t: 0, sa: 0.4 }]}
+      />,
+    )
+    const skyLines = container.querySelectorAll('line[stroke="#bae6fd"]')
+    expect(skyLines.length).toBe(3) // 0.25, 0.50, 0.75 — sıfır ekseni hariç
+  })
 })

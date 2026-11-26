@@ -43,7 +43,7 @@ export default function SpectrumChart({
               x2={W - PAD_R}
               y1={sy(v)}
               y2={sy(v)}
-              stroke={v === 0 ? '#9ca3af' : '#e5e7eb'}
+              stroke={v === 0 ? '#9ca3af' : '#bae6fd'}
               strokeWidth={v === 0 ? 1.2 : 0.7}
             />
             <text x={PAD_L - 6} y={sy(v) + 3.5} textAnchor="end" fontSize="9" fill="#6b7280">
@@ -58,7 +58,7 @@ export default function SpectrumChart({
               x2={sx(t)}
               y1={PAD_T}
               y2={H - PAD_B}
-              stroke={t === 0 ? '#9ca3af' : '#e5e7eb'}
+              stroke={t === 0 ? '#9ca3af' : '#e0f2fe'}
               strokeWidth={t === 0 ? 1.2 : 0.7}
             />
             <text x={sx(t)} y={H - PAD_B + 14} textAnchor="middle" fontSize="9" fill="#6b7280">
