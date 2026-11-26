@@ -30,7 +30,8 @@ describe('downloadReportPdf', () => {
       expect.anything(),
       expect.objectContaining({ pixelRatio: 2, backgroundColor: '#ffffff' }),
     )
-    expect(mockAddImage).toHaveBeenCalled()
+    // Ciltpayı 18 mm (sol), sağ 10 mm; görsel kalan alanda yatayda ortalanır.
+    expect(mockAddImage).toHaveBeenCalledWith('data:image/png;base64,AAA', 'PNG', 18, 10, 182, 227.5)
     expect(mockSave).toHaveBeenCalledWith('rapor.pdf')
   })
 })

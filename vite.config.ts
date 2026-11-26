@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
+  base: '/afad-deprem-parametreleri/',
   plugins: [react(), tailwindcss()],
   test: {
     globals: true,
