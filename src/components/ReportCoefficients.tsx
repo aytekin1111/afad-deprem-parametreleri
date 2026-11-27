@@ -22,8 +22,11 @@ export default function ReportCoefficients({ result }: ReportCoefficientsProps) 
         <div className="border-b border-gray-100 pb-3">
           <div className="flex items-baseline justify-between">
             <span className="text-sm font-semibold text-gray-900">SDS</span>
-            <span className="text-base font-bold tabular-nums text-blue-700">
-              {result.sds.toFixed(3)}
+            <span className="text-sm tabular-nums text-gray-600">
+              {result.ss.toFixed(3)} × {result.fs.toFixed(3)} ={' '}
+              <strong className="text-base font-bold text-blue-700">
+                {result.sds.toFixed(3)}
+              </strong>
             </span>
           </div>
           <p className="mt-1 text-xs leading-relaxed text-gray-600">
@@ -34,8 +37,11 @@ export default function ReportCoefficients({ result }: ReportCoefficientsProps) 
         <div className="border-b border-gray-100 pb-3">
           <div className="flex items-baseline justify-between">
             <span className="text-sm font-semibold text-gray-900">SD1</span>
-            <span className="text-base font-bold tabular-nums text-blue-700">
-              {result.sd1.toFixed(3)}
+            <span className="text-sm tabular-nums text-gray-600">
+              {result.s1.toFixed(3)} × {result.f1.toFixed(3)} ={' '}
+              <strong className="text-base font-bold text-blue-700">
+                {result.sd1.toFixed(3)}
+              </strong>
             </span>
           </div>
           <p className="mt-1 text-xs leading-relaxed text-gray-600">

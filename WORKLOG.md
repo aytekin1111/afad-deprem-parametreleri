@@ -119,6 +119,15 @@ https://countapi.mileshilliard.com/api/v1/get/aytekin1111-afad-deprem-parametrel
 
 ---
 
+## Faz 5 — Çarpım Gösterimi (27 Kasım 2026)
+
+SDS ve SD1 satırlarında artık çarpım açıkça görünüyor: `SDS = Ss × Fs = Sonuç` ve
+`SD1 = S1 × F1 = Sonuç`. Böylece zemin katsayılarının sonuca etkisi raporda doğrudan okunabiliyor.
+3 yeni test eklendi; toplam 49/49 test geçiyor. Değişiklik hem yerel projeye hem yayındaki siteye
+uygulandı.
+
+---
+
 ## Alınan Kararlar ve Gerekçeleri
 
 - **Tailwind v3 yerine v4:** npm en yeni sürümü kurdu; CSS-first config ve Vite plugin kullanıldı,
